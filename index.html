@@ -1,12 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7efe0">
 <title>24 Porticine – Un viaggio nell'Insubria</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -64,10 +68,12 @@ h1 {
   background: transparent;
   cursor: pointer;
   padding: 0;
+  z-index: 2;
 }
 
 .door:focus-visible {
   outline: 3px solid #d39b35;
+  outline-offset: 2px;
 }
 
 .door:disabled {
@@ -77,16 +83,9 @@ h1 {
 .door.new-door {
   width: 9%;
   height: 6%;
-  border: 0;
-  border-radius: 35% 35% 5px 5px;
   background: transparent;
-  color: transparent;
-  font: 18px Georgia, serif;
+  border: 0;
   box-shadow: none;
-}
-
-.door.new-door:disabled {
-  opacity: .65;
 }
 
 footer {
@@ -100,7 +99,7 @@ footer {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 1000;
   padding: 18px;
   background: #211812dd;
   align-items: center;
@@ -112,7 +111,10 @@ footer {
 }
 
 .modal-card {
+  position: relative;
   width: min(100%, 440px);
+  max-height: 90vh;
+  overflow-y: auto;
   padding: 30px 24px;
   border: 2px solid #c69a55;
   border-radius: 12px;
@@ -146,11 +148,25 @@ footer {
   background: #9c493f;
   color: white;
   cursor: pointer;
+  font-size: 15px;
+}
+
+.close:hover {
+  background: #78372f;
 }
 
 @media (max-width: 480px) {
-  body { padding: 12px 5px 25px; }
-  .intro { font-size: 14px; }
+  body {
+    padding: 12px 5px 25px;
+  }
+
+  .intro {
+    font-size: 14px;
+  }
+
+  .modal-card {
+    padding: 25px 18px;
+  }
 }
 </style>
 </head>
@@ -168,8 +184,10 @@ footer {
 </header>
 
 <main class="calendar">
-  <img src="Calendario.png" alt="Calendario dell'Avvento 24 Porticine">
-
+  <img
+    src="Calendario.png"
+    alt="Calendario dell'Avvento 24 Porticine"
+  >
   <div id="doors"></div>
 </main>
 
@@ -178,93 +196,273 @@ footer {
   Piccole scoperte, grandi emozioni
 </footer>
 
-<div class="modal" id="modal" role="dialog" aria-modal="true">
+<div
+  class="modal"
+  id="modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modalTitle"
+  aria-describedby="modalText"
+  aria-hidden="true"
+>
   <div class="modal-card">
     <div class="modal-number" id="modalNumber"></div>
     <h2 id="modalTitle"></h2>
     <p id="modalText"></p>
-    <button class="close" id="closeButton">Torna alle porticine</button>
+    <button class="close" id="closeButton" type="button">
+      Torna alle porticine
+    </button>
   </div>
 </div>
 
 <script>
+/* =================================
+   IMPOSTAZIONI DEL CALENDARIO
+   ================================= */
+
+// false = calendario con date reali
+// true = modalità prova, tutte le porticine aperte
+
+const TEST_MODE = false;
+
+// Anno del calendario
+const CALENDAR_YEAR = 2026;
+
+// Mese: 11 corrisponde a dicembre
+const CALENDAR_MONTH = 11;
+
+
+/* =================================
+   CONTENUTI DELLE 24 PORTICINE
+   ================================= */
+
 const surprises = [
-["Benvenuti nelle 24 Porticine!", "Benvenuti nelle 24 Porticine! Per tutto dicembre esploreremo insieme l'Insubria, tra luoghi da scoprire e storie da ascoltare."],
-["Un borgo da indovinare", "Riesci a riconoscere questo angolo nascosto dell'Insubria? Osserva gli indizi e prova a indovinare la destinazione!"],
-["Tra vicoli e storia", "Oggi entriamo a Villincino, un piccolo borgo nel territorio di Erba. Lasciati accompagnare tra le sue atmosfere e i suoi scorci."],
-["Un lago da scoprire", "Una piccola pausa sulle rive del Lago di Montorfano: natura, silenzio e paesaggi da osservare con calma."],
-["Montorfano", "Oggi andiamo alla scoperta del Lago di Montorfano e dei suoi dintorni."],
-["Tre laghi, tre atmosfere", "Montorfano, Segrino e Pusiano: tre specchi d'acqua, tre paesaggi diversi. Quale ti piacerebbe visitare?"],
-["Un indizio d'acqua", "C'è un luogo in cui l'acqua regala uno spettacolo particolare. Riesci a indovinare dove siamo?"],
-["Fiumelatte", "Oggi ci spostiamo a Fiumelatte, frazione di Varenna, per scoprire il suo corso d'acqua così particolare."],
-["Una fortezza sul lago", "Sulle alture di Como ci aspetta un luogo che racconta secoli di storia. Sai già di quale castello parliamo?"],
-["Castel Baradello", "Una tappa panoramica e ricca di storia: oggi il protagonista è il Castel Baradello, sopra Como."],
-["Verso la montagna", "Si sale! Oggi lo sguardo si sposta verso le montagne dell'Alta Brianza. Pronti a camminare?"],
-["Tra monti e sentieri", "Monte Bollettone e Montevecchia: due paesaggi da vivere con scarpe comode e tanta voglia di esplorare."],
-["La forza dell'acqua", "Oggi ci aspetta un ambiente naturale spettacolare: l'Orrido di Bellano, sul ramo lecchese del Lago di Como."],
-["Indovina la cascata", "Un nuovo indizio ci porta vicino ad Asso. Riconosci questo angolo d'acqua?"],
-["La cascata della Vallategna", "Oggi scopriamo la Cascata della Vallategna e il territorio che la circonda."],
-["Oltreconfine", "Il nostro viaggio supera il confine e ci porta verso il Canton Ticino. Hai già indovinato la destinazione?"],
-["Morcote", "Un borgo affacciato sul lago, scorci suggestivi e vicoli da percorrere senza fretta: oggi siamo a Morcote."],
-["Un giardino sul lago", "A Morcote ci aspetta anche il Parco Scherrer, un luogo in cui natura e architetture si incontrano."],
-["Una passeggiata speciale", "Oggi torniamo a osservare il paesaggio del Ticino da un punto di vista diverso."],
-["Un borgo sul Lario", "Oggi ci spostiamo sulle rive del Lago di Como, tra scorci, vicoli e atmosfere da cartolina."],
-["Varenna, da vicino", "A volte basta soffermarsi su un dettaglio per scoprire un luogo in modo nuovo. Oggi guardiamo Varenna con occhi diversi."],
-["Natale a Lecco", "Le luci, le decorazioni e l'atmosfera natalizia arrivano anche sulle sponde del nostro lago. Oggi siamo a Lecco!"],
-["La tua porticina preferita", "Siamo quasi alla fine del viaggio! Quale luogo, storia o scoperta ti è rimasta più nel cuore?"],
-["Una sorpresa speciale", "Questa porticina è una piccola sorpresa in più. Il nostro viaggio nell'Insubria continua!"],
-["Il viaggio continua", "Siamo arrivati all'ultima porticina! Grazie per aver viaggiato con noi. L'Insubria è piena di storie: ci sono ancora tante strade da percorrere insieme."]
+  ["Benvenuti nelle 24 Porticine!", "Benvenuti nelle 24 Porticine! Per tutto dicembre esploreremo insieme l'Insubria, tra luoghi da scoprire e storie da ascoltare."],
+
+  ["Un borgo da indovinare", "Riesci a riconoscere questo angolo nascosto dell'Insubria? Osserva gli indizi e prova a indovinare la destinazione!"],
+
+  ["Tra vicoli e storia", "Oggi entriamo a Villincino, un piccolo borgo nel territorio di Erba. Lasciati accompagnare tra le sue atmosfere e i suoi scorci."],
+
+  ["Un lago da scoprire", "Una piccola pausa sulle rive del Lago di Montorfano: natura, silenzio e paesaggi da osservare con calma."],
+
+  ["Montorfano", "Oggi andiamo alla scoperta del Lago di Montorfano e dei suoi dintorni."],
+
+  ["Tre laghi, tre atmosfere", "Montorfano, Segrino e Pusiano: tre specchi d'acqua, tre paesaggi diversi. Quale ti piacerebbe visitare?"],
+
+  ["Un indizio d'acqua", "C'è un luogo in cui l'acqua regala uno spettacolo particolare. Riesci a indovinare dove siamo?"],
+
+  ["Fiumelatte", "Oggi ci spostiamo a Fiumelatte, frazione di Varenna, per scoprire il suo corso d'acqua così particolare."],
+
+  ["Una fortezza sul lago", "Sulle alture di Como ci aspetta un luogo che racconta secoli di storia. Sai già di quale castello parliamo?"],
+
+  ["Castel Baradello", "Una tappa panoramica e ricca di storia: oggi il protagonista è il Castel Baradello, sopra Como."],
+
+  ["Verso la montagna", "Si sale! Oggi lo sguardo si sposta verso le montagne dell'Alta Brianza. Pronti a camminare?"],
+
+  ["Tra monti e sentieri", "Monte Bollettone e Montevecchia: due paesaggi da vivere con scarpe comode e tanta voglia di esplorare."],
+
+  ["La forza dell'acqua", "Oggi ci aspetta un ambiente naturale spettacolare: l'Orrido di Bellano, sul ramo lecchese del Lago di Como."],
+
+  ["Indovina la cascata", "Un nuovo indizio ci porta vicino ad Asso. Riconosci questo angolo d'acqua?"],
+
+  ["La cascata della Vallategna", "Oggi scopriamo la Cascata della Vallategna e il territorio che la circonda."],
+
+  ["Oltreconfine", "Il nostro viaggio supera il confine e ci porta verso il Canton Ticino. Hai già indovinato la destinazione?"],
+
+  ["Morcote", "Un borgo affacciato sul lago, scorci suggestivi e vicoli da percorrere senza fretta: oggi siamo a Morcote."],
+
+  ["Un giardino sul lago", "A Morcote ci aspetta anche il Parco Scherrer, un luogo in cui natura e architetture si incontrano."],
+
+  ["Una passeggiata speciale", "Oggi torniamo a osservare il paesaggio del Ticino da un punto di vista diverso."],
+
+  ["Un borgo sul Lario", "Oggi ci spostiamo sulle rive del Lago di Como, tra scorci, vicoli e atmosfere da cartolina."],
+
+  ["Varenna, da vicino", "A volte basta soffermarsi su un dettaglio per scoprire un luogo in modo nuovo. Oggi guardiamo Varenna con occhi diversi."],
+
+  ["Natale a Lecco", "Le luci, le decorazioni e l'atmosfera natalizia arrivano anche sulle sponde del nostro lago. Oggi siamo a Lecco!"],
+
+  ["La tua porticina preferita", "Siamo quasi alla fine del viaggio! Quale luogo, storia o scoperta ti è rimasta più nel cuore?"],
+
+  ["Una sorpresa speciale", "Questa porticina è una piccola sorpresa in più. Il nostro viaggio nell'Insubria continua!"],
+
+  ["Il viaggio continua", "Siamo arrivati all'ultima porticina! Grazie per aver viaggiato con noi. L'Insubria è piena di storie: ci sono ancora tante strade da percorrere insieme."]
 ];
+
+
+/* =================================
+   POSIZIONE DELLE PORTICINE
+   ================================= */
 
 const positions = [
-[16.3,23.4],[16.6,31.9],[27,33.2],[8.2,41.7],
-[38.2,42.3],[50.5,42.6],[71.9,42.3],[90.7,42.3],
-[12.4,51.4],[28.2,51.4],[44.1,51.4],[61.6,51.4],
-[77,51.4],[92.4,51.4],[8.6,61.8],[25.7,61.8],
-[42.8,61.8],[55.6,61.8],[74.4,61.8],[90.7,61.8],
-[17.1,71.6],[38.5,71.6],[61,90],[84,90]
+  [16.3,23.4],[16.6,31.9],[27,33.2],[8.2,41.7],
+  [38.2,42.3],[50.5,42.6],[71.9,42.3],[90.7,42.3],
+  [12.4,51.4],[28.2,51.4],[44.1,51.4],[61.6,51.4],
+  [77,51.4],[92.4,51.4],[8.6,61.8],[25.7,61.8],
+  [42.8,61.8],[55.6,61.8],[74.4,61.8],[90.7,61.8],
+  [17.1,71.6],[38.5,71.6],[61,90],[84,90]
 ];
 
-const doors = document.getElementById("doors");
+
+/* =================================
+   ELEMENTI DELLA PAGINA
+   ================================= */
+
+const doorsContainer = document.getElementById("doors");
 const modal = document.getElementById("modal");
+const closeButton = document.getElementById("closeButton");
 
-surprises.forEach((surprise, index) => {
-  const day = index + 1;
-  const [x, y] = positions[index];
-  const door = document.createElement("button");
+const modalNumber = document.getElementById("modalNumber");
+const modalTitle = document.getElementById("modalTitle");
+const modalText = document.getElementById("modalText");
 
-  const available = true;
-  door.className = "door" + (day === 23 ? " new-door" : "");
-  door.style.left = x + "%";
-  door.style.top = y + "%";
-  door.disabled = !available;
+let previousFocus = null;
 
-  door.setAttribute("aria-label", "Porticina " + day);
 
-  door.addEventListener("click", () => {
-    document.getElementById("modalNumber").textContent =
-      "PORTICINA " + String(day).padStart(2, "0");
-    document.getElementById("modalTitle").textContent = surprise[0];
-    document.getElementById("modalText").textContent = surprise[1];
-    modal.classList.add("show");
-  });
+/* =================================
+   CONTROLLO DELLE DATE
+   ================================= */
 
-  doors.appendChild(door);
-});
+function isDayAvailable(day) {
 
-function hideModal() {
-  modal.classList.remove("show");
+  if (TEST_MODE) {
+    return true;
+  }
+
+  const today = new Date();
+
+  const todayDate = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  );
+
+  const openingDate = new Date(
+    CALENDAR_YEAR,
+    CALENDAR_MONTH,
+    day
+  );
+
+  return todayDate >= openingDate;
 }
 
-document.getElementById("closeButton").addEventListener("click", hideModal);
 
-modal.addEventListener("click", event => {
-  if (event.target === modal) hideModal();
+/* =================================
+   APERTURA DELLA PORTICINA
+   ================================= */
+
+function openModal(day) {
+
+  const surprise = surprises[day - 1];
+
+  if (!surprise) return;
+
+  previousFocus = document.activeElement;
+
+  modalNumber.textContent =
+    "PORTICINA " + String(day).padStart(2, "0");
+
+  modalTitle.textContent = surprise[0];
+  modalText.textContent = surprise[1];
+
+  modal.classList.add("show");
+  modal.setAttribute("aria-hidden", "false");
+
+  document.body.style.overflow = "hidden";
+
+  closeButton.focus();
+}
+
+
+/* =================================
+   CHIUSURA DELLA FINESTRA
+   ================================= */
+
+function closeModal() {
+
+  modal.classList.remove("show");
+  modal.setAttribute("aria-hidden", "true");
+
+  document.body.style.overflow = "";
+
+  if (previousFocus) {
+    previousFocus.focus();
+  }
+}
+
+
+/* =================================
+   CREAZIONE DELLE 24 PORTICINE
+   ================================= */
+
+surprises.forEach((surprise, index) => {
+
+  const day = index + 1;
+  const [x, y] = positions[index];
+
+  const door = document.createElement("button");
+
+  door.type = "button";
+  door.className = "door";
+
+  door.style.left = x + "%";
+  door.style.top = y + "%";
+
+  if (day === 23) {
+    door.classList.add("new-door");
+  }
+
+  const available = isDayAvailable(day);
+
+  door.disabled = !available;
+
+  door.setAttribute(
+    "aria-label",
+    available
+      ? "Apri la porticina " + day
+      : "Porticina " + day + ", non ancora disponibile"
+  );
+
+  door.addEventListener("click", () => {
+    if (isDayAvailable(day)) {
+      openModal(day);
+    }
+  });
+
+  doorsContainer.appendChild(door);
+
 });
 
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") hideModal();
+
+/* =================================
+   EVENTI DI CHIUSURA
+   ================================= */
+
+// Pulsante Torna alle porticine
+
+closeButton.addEventListener("click", closeModal);
+
+
+// Clic fuori dal riquadro
+
+modal.addEventListener("click", (event) => {
+
+  if (event.target === modal) {
+    closeModal();
+  }
+
 });
+
+
+// Tasto ESC della tastiera
+
+document.addEventListener("keydown", (event) => {
+
+  if (event.key === "Escape" && modal.classList.contains("show")) {
+    closeModal();
+  }
+
+});
+
 </script>
 
 </body>
