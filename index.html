@@ -239,8 +239,6 @@ surprises.forEach((surprise, index) => {
   door.style.top = y + "%";
   door.disabled = !available;
 
-  if (day === 23) door.textContent = "23";
-
   door.setAttribute("aria-label", "Porticina " + day);
 
   door.addEventListener("click", () => {
