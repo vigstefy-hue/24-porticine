@@ -233,7 +233,7 @@ surprises.forEach((surprise, index) => {
   const [x, y] = positions[index];
   const door = document.createElement("button");
 
-  const available = new Date() >= new Date(2026, 11, day);
+  const available = true;
   door.className = "door" + (day === 23 ? " new-door" : "");
   door.style.left = x + "%";
   door.style.top = y + "%";
