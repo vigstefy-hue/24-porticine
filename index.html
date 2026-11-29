@@ -183,7 +183,7 @@ footer {
     <div class="modal-number" id="modalNumber"></div>
     <h2 id="modalTitle"></h2>
     <p id="modalText"></p>
-    <button class="close" id="closeModal">Torna alle porticine</button>
+    <button class="close" id="hideModal">Torna alle porticine</button>
   </div>
 </div>
 
@@ -252,18 +252,18 @@ surprises.forEach((surprise, index) => {
   doors.appendChild(door);
 });
 
-function closeModal() {
+function hideModal() {
   modal.classList.remove("show");
 }
 
-document.getElementById("closeModal").addEventListener("click", closeModal);
+document.getElementById("hideModal").addEventListener("click", hideModal);
 
 modal.addEventListener("click", event => {
-  if (event.target === modal) closeModal();
+  if (event.target === modal) hideModal();
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeModal();
+  if (event.key === "Escape") hideModal();
 });
 </script>
 
