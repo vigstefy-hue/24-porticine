@@ -256,7 +256,7 @@ function hideModal() {
   modal.classList.remove("show");
 }
 
-document.getElementById("hideModal").addEventListener("click", hideModal);
+document.getElementById("closeButton").addEventListener("click", hideModal);
 
 modal.addEventListener("click", event => {
   if (event.target === modal) hideModal();
