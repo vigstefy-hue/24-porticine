@@ -58,6 +58,15 @@ h1 {
   height: auto;
 }
 
+#doors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
 .door {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -68,7 +77,8 @@ h1 {
   background: transparent;
   cursor: pointer;
   padding: 0;
-  z-index: 2;
+  z-index: 6;
+  pointer-events: auto;
 }
 
 .door:focus-visible {
@@ -83,9 +93,6 @@ h1 {
 .door.new-door {
   width: 9%;
   height: 6%;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
 }
 
 footer {
@@ -139,6 +146,7 @@ footer {
   line-height: 1.7;
   font-size: 16px;
   white-space: pre-line;
+  text-align: left;
 }
 
 .close {
@@ -197,15 +205,12 @@ footer {
   Piccole scoperte, grandi emozioni
 </footer>
 
-<div
-  class="modal"
-  id="modal"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="modalTitle"
-  aria-describedby="modalText"
-  aria-hidden="true"
->
+<div class="modal" id="modal"
+     role="dialog" aria-modal="true"
+     aria-labelledby="modalTitle"
+     aria-describedby="modalText"
+     aria-hidden="true">
+
   <div class="modal-card">
     <div class="modal-number" id="modalNumber"></div>
     <h2 id="modalTitle"></h2>
@@ -217,66 +222,159 @@ footer {
 </div>
 
 <script>
-/* IMPOSTAZIONI DEL CALENDARIO */
 
-const TEST_MODE = true;
+/* IMPOSTAZIONI */
+
 const CALENDAR_YEAR = 2026;
 const CALENDAR_MONTH = 11;
 
 
-/* CONTENUTI DELLE 24 PORTICINE */
+/* RACCONTI DELLE PORTICINE */
 
 const surprises = [
 
-  ["Montevecchia – Tra piramidi misteriose e profumo di vino", "E se ti dicessi che in Brianza esistono tre colline che ricordano le piramidi egizie?\n\nIl nostro viaggio comincia a Montevecchia, tra le dolci colline della Valle del Curone, in un paesaggio che custodisce una curiosità davvero particolare.\n\nQui si trovano le cosiddette Piramidi di Montevecchia: tre rilievi dalla forma che richiama quella delle antiche piramidi a gradoni. Furono individuati attraverso osservazioni aeree e satellitari nel 2001 dall’architetto Vincenzo Di Gregorio.\n\nMa sono davvero antiche costruzioni realizzate dall’uomo? C’è chi sostiene che siano state modellate per scopi astronomici e rituali, ipotizzando anche un collegamento con la disposizione delle stelle della cintura di Orione. Si tratta però di ipotesi, non di una ricostruzione archeologica accertata. Ed è proprio questo alone di mistero a renderle così affascinanti.\n\nE Montevecchia non è soltanto mistero. Le sue colline terrazzate raccontano anche una lunga tradizione agricola, fatta di vigneti, cascine e lavoro paziente. Qui la vite trova spazio sui pendii, contribuendo a creare uno dei paesaggi più caratteristici della Brianza. E naturalmente non manca il vino, espressione di questo territorio.\n\nUn luogo dove storia, natura, curiosità e sapori si incontrano, invitandoci a guardare la Brianza con occhi diversi.\n\nLA CURIOSITÀ DEL GIORNO\nConoscevi già le Piramidi di Montevecchia oppure è la prima volta che ne senti parlare?\n\nIl nostro viaggio nell’Insubria è appena cominciato!\n\nNota: le interpretazioni sulle cosiddette piramidi sono ipotesi e non fatti archeologici accertati."],
+[
+"Montevecchia – Tra piramidi misteriose e profumo di vino",
+`E se ti dicessi che in Brianza esistono tre colline che ricordano le piramidi egizie?
 
-  ["Un borgo da indovinare", "Riesci a riconoscere questo angolo nascosto dell'Insubria? Osserva gli indizi e prova a indovinare la destinazione!"],
+Il nostro viaggio comincia a Montevecchia, tra le dolci colline della Valle del Curone, in un paesaggio che custodisce una curiosità davvero particolare.
 
-  ["Tra vicoli e storia", "Oggi entriamo a Villincino, un piccolo borgo nel territorio di Erba. Lasciati accompagnare tra le sue atmosfere e i suoi scorci."],
+Qui si trovano le cosiddette Piramidi di Montevecchia: tre rilievi dalla forma che richiama quella delle antiche piramidi a gradoni. Furono individuati attraverso osservazioni aeree e satellitari nel 2001 dall'architetto Vincenzo Di Gregorio.
 
-  ["Un lago da scoprire", "Una piccola pausa sulle rive del Lago di Montorfano: natura, silenzio e paesaggi da osservare con calma."],
+Ma sono davvero antiche costruzioni realizzate dall'uomo? C'è chi sostiene che siano state modellate per scopi astronomici e rituali, ipotizzando anche un collegamento con la disposizione delle stelle della cintura di Orione. Si tratta però di ipotesi, non di una ricostruzione archeologica accertata.
 
-  ["Montorfano", "Oggi andiamo alla scoperta del Lago di Montorfano e dei suoi dintorni."],
+E Montevecchia non è soltanto mistero. Le sue colline terrazzate raccontano anche una lunga tradizione agricola, fatta di vigneti, cascine e lavoro paziente. Qui la vite trova spazio sui pendii, contribuendo a creare uno dei paesaggi più caratteristici della Brianza.
 
-  ["Tre laghi, tre atmosfere", "Montorfano, Segrino e Pusiano: tre specchi d'acqua, tre paesaggi diversi. Quale ti piacerebbe visitare?"],
+Un luogo dove storia, natura, curiosità e sapori si incontrano, invitandoci a guardare la Brianza con occhi diversi.
 
-  ["Un indizio d'acqua", "C'è un luogo in cui l'acqua regala uno spettacolo particolare. Riesci a indovinare dove siamo?"],
+LA CURIOSITÀ DEL GIORNO
 
-  ["Fiumelatte", "Oggi ci spostiamo a Fiumelatte, frazione di Varenna, per scoprire il suo corso d'acqua così particolare."],
+Conoscevi già le Piramidi di Montevecchia oppure è la prima volta che ne senti parlare?
 
-  ["Una fortezza sul lago", "Sulle alture di Como ci aspetta un luogo che racconta secoli di storia. Sai già di quale castello parliamo?"],
+Il nostro viaggio nell'Insubria è appena cominciato!
 
-  ["Castel Baradello", "Una tappa panoramica e ricca di storia: oggi il protagonista è il Castel Baradello, sopra Como."],
+Nota: le interpretazioni sulle cosiddette piramidi sono ipotesi e non fatti archeologici accertati.`
+],
 
-  ["Verso la montagna", "Si sale! Oggi lo sguardo si sposta verso le montagne dell'Alta Brianza. Pronti a camminare?"],
+[
+"Un borgo da indovinare",
+"Riesci a riconoscere questo angolo nascosto dell'Insubria? Osserva gli indizi e prova a indovinare la destinazione!"
+],
 
-  ["Tra monti e sentieri", "Monte Bollettone e Montevecchia: due paesaggi da vivere con scarpe comode e tanta voglia di esplorare."],
+[
+"Tra vicoli e storia",
+"Oggi entriamo a Villincino, un piccolo borgo nel territorio di Erba. Lasciati accompagnare tra le sue atmosfere e i suoi scorci."
+],
 
-  ["La forza dell'acqua", "Oggi ci aspetta un ambiente naturale spettacolare: l'Orrido di Bellano, sul ramo lecchese del Lago di Como."],
+[
+"Un lago da scoprire",
+"Una piccola pausa sulle rive del Lago di Montorfano: natura, silenzio e paesaggi da osservare con calma."
+],
 
-  ["Indovina la cascata", "Un nuovo indizio ci porta vicino ad Asso. Riconosci questo angolo d'acqua?"],
+[
+"Montorfano",
+"Oggi andiamo alla scoperta del Lago di Montorfano e dei suoi dintorni."
+],
 
-  ["La cascata della Vallategna", "Oggi scopriamo la Cascata della Vallategna e il territorio che la circonda."],
+[
+"Tre laghi, tre atmosfere",
+"Montorfano, Segrino e Pusiano: tre specchi d'acqua, tre paesaggi diversi. Quale ti piacerebbe visitare?"
+],
 
-  ["Oltreconfine", "Il nostro viaggio supera il confine e ci porta verso il Canton Ticino. Hai già indovinato la destinazione?"],
+[
+"Un indizio d'acqua",
+"C'è un luogo in cui l'acqua regala uno spettacolo particolare. Riesci a indovinare dove siamo?"
+],
 
-  ["Morcote", "Un borgo affacciato sul lago, scorci suggestivi e vicoli da percorrere senza fretta: oggi siamo a Morcote."],
+[
+"Fiumelatte",
+"Oggi ci spostiamo a Fiumelatte, frazione di Varenna, per scoprire il suo corso d'acqua così particolare."
+],
 
-  ["Un giardino sul lago", "A Morcote ci aspetta anche il Parco Scherrer, un luogo in cui natura e architetture si incontrano."],
+[
+"Una fortezza sul lago",
+"Sulle alture di Como ci aspetta un luogo che racconta secoli di storia. Sai già di quale castello parliamo?"
+],
 
-  ["Una passeggiata speciale", "Oggi torniamo a osservare il paesaggio del Ticino da un punto di vista diverso."],
+[
+"Castel Baradello",
+"Una tappa panoramica e ricca di storia: oggi il protagonista è il Castel Baradello, sopra Como."
+],
 
-  ["Un borgo sul Lario", "Oggi ci spostiamo sulle rive del Lago di Como, tra scorci, vicoli e atmosfere da cartolina."],
+[
+"Verso la montagna",
+"Si sale! Oggi lo sguardo si sposta verso le montagne dell'Alta Brianza. Pronti a camminare?"
+],
 
-  ["Varenna, da vicino", "A volte basta soffermarsi su un dettaglio per scoprire un luogo in modo nuovo. Oggi guardiamo Varenna con occhi diversi."],
+[
+"Tra monti e sentieri",
+"Monte Bollettone e Montevecchia: due paesaggi da vivere con scarpe comode e tanta voglia di esplorare."
+],
 
-  ["Natale a Lecco", "Le luci, le decorazioni e l'atmosfera natalizia arrivano anche sulle sponde del nostro lago. Oggi siamo a Lecco!"],
+[
+"La forza dell'acqua",
+"Oggi ci aspetta un ambiente naturale spettacolare: l'Orrido di Bellano, sul ramo lecchese del Lago di Como."
+],
 
-  ["La tua porticina preferita", "Siamo quasi alla fine del viaggio! Quale luogo, storia o scoperta ti è rimasta più nel cuore?"],
+[
+"Indovina la cascata",
+"Un nuovo indizio ci porta vicino ad Asso. Riconosci questo angolo d'acqua?"
+],
 
-  ["Una sorpresa speciale", "Questa porticina è una piccola sorpresa in più. Il nostro viaggio nell'Insubria continua!"],
+[
+"La cascata della Vallategna",
+"Oggi scopriamo la Cascata della Vallategna e il territorio che la circonda."
+],
 
-  ["Il viaggio continua", "Siamo arrivati all'ultima porticina! Grazie per aver viaggiato con noi. L'Insubria è piena di storie: ci sono ancora tante strade da percorrere insieme."]
+[
+"Oltreconfine",
+"Il nostro viaggio supera il confine e ci porta verso il Canton Ticino. Hai già indovinato la destinazione?"
+],
+
+[
+"Morcote",
+"Un borgo affacciato sul lago, scorci suggestivi e vicoli da percorrere senza fretta: oggi siamo a Morcote."
+],
+
+[
+"Un giardino sul lago",
+"A Morcote ci aspetta anche il Parco Scherrer, un luogo in cui natura e architetture si incontrano."
+],
+
+[
+"Una passeggiata speciale",
+"Oggi torniamo a osservare il paesaggio del Ticino da un punto di vista diverso."
+],
+
+[
+"Un borgo sul Lario",
+"Oggi ci spostiamo sulle rive del Lago di Como, tra scorci, vicoli e atmosfere da cartolina."
+],
+
+[
+"Varenna, da vicino",
+"A volte basta soffermarsi su un dettaglio per scoprire un luogo in modo nuovo. Oggi guardiamo Varenna con occhi diversi."
+],
+
+[
+"Natale a Lecco",
+"Le luci, le decorazioni e l'atmosfera natalizia arrivano anche sulle sponde del nostro lago. Oggi siamo a Lecco!"
+],
+
+[
+"La tua porticina preferita",
+"Siamo quasi alla fine del viaggio! Quale luogo, storia o scoperta ti è rimasta più nel cuore?"
+],
+
+[
+"Una sorpresa speciale",
+"Questa porticina è una piccola sorpresa in più. Il nostro viaggio nell'Insubria continua!"
+],
+
+[
+"Il viaggio continua",
+"Siamo arrivati all'ultima porticina! Grazie per aver viaggiato con noi. L'Insubria è piena di storie: ci sono ancora tante strade da percorrere insieme."
+]
 
 ];
 
@@ -284,12 +382,12 @@ const surprises = [
 /* POSIZIONE DELLE PORTICINE */
 
 const positions = [
-  [16.3,23.4],[16.6,31.9],[27,33.2],[8.2,41.7],
-  [38.2,42.3],[50.5,42.6],[71.9,42.3],[90.7,42.3],
-  [12.4,51.4],[28.2,51.4],[44.1,51.4],[61.6,51.4],
-  [77,51.4],[92.4,51.4],[8.6,61.8],[25.7,61.8],
-  [42.8,61.8],[55.6,61.8],[74.4,61.8],[90.7,61.8],
-  [17.1,71.6],[38.5,71.6],[61,90],[84,90]
+[16.3,23.4],[16.6,31.9],[27,33.2],[8.2,41.7],
+[38.2,42.3],[50.5,42.6],[71.9,42.3],[90.7,42.3],
+[12.4,51.4],[28.2,51.4],[44.1,51.4],[61.6,51.4],
+[77,51.4],[92.4,51.4],[8.6,61.8],[25.7,61.8],
+[42.8,61.8],[55.6,61.8],[74.4,61.8],[90.7,61.8],
+[17.1,71.6],[38.5,71.6],[61,90],[84,90]
 ];
 
 
@@ -303,16 +401,10 @@ const modalNumber = document.getElementById("modalNumber");
 const modalTitle = document.getElementById("modalTitle");
 const modalText = document.getElementById("modalText");
 
-let previousFocus = null;
 
-
-/* CONTROLLO DELLE DATE */
+/* CONTROLLO DATE */
 
 function isDayAvailable(day) {
-
-  if (TEST_MODE) {
-    return true;
-  }
 
   const today = new Date();
 
@@ -321,6 +413,20 @@ function isDayAvailable(day) {
     today.getMonth(),
     today.getDate()
   );
+
+  // Apertura anticipata della prima porticina:
+  // 30 novembre e 1 dicembre 2026
+
+  const previewStart = new Date(2026, 10, 30);
+  const previewEnd = new Date(2026, 11, 1);
+
+  if (day === 1 &&
+      todayDate >= previewStart &&
+      todayDate <= previewEnd) {
+    return true;
+  }
+
+  // Apertura normale dal giorno corrispondente
 
   const openingDate = new Date(
     CALENDAR_YEAR,
@@ -332,15 +438,13 @@ function isDayAvailable(day) {
 }
 
 
-/* APERTURA DELLA PORTICINA */
+/* APERTURA RACCONTO */
 
 function openModal(day) {
 
   const surprise = surprises[day - 1];
 
   if (!surprise) return;
-
-  previousFocus = document.activeElement;
 
   modalNumber.textContent =
     "PORTICINA " + String(day).padStart(2, "0");
@@ -357,7 +461,7 @@ function openModal(day) {
 }
 
 
-/* CHIUSURA DELLA FINESTRA */
+/* CHIUSURA RACCONTO */
 
 function closeModal() {
 
@@ -365,14 +469,10 @@ function closeModal() {
   modal.setAttribute("aria-hidden", "true");
 
   document.body.style.overflow = "";
-
-  if (previousFocus) {
-    previousFocus.focus();
-  }
 }
 
 
-/* CREAZIONE DELLE 24 PORTICINE */
+/* CREAZIONE PORTICINE */
 
 surprises.forEach((surprise, index) => {
 
@@ -391,21 +491,21 @@ surprises.forEach((surprise, index) => {
     door.classList.add("new-door");
   }
 
-  const available = isDayAvailable(day);
-
-  door.disabled = !available;
+  door.disabled = !isDayAvailable(day);
 
   door.setAttribute(
     "aria-label",
-    available
-      ? "Apri la porticina " + day
-      : "Porticina " + day + ", non ancora disponibile"
+    door.disabled
+      ? "Porticina " + day + ", non ancora disponibile"
+      : "Apri la porticina " + day
   );
 
   door.addEventListener("click", () => {
+
     if (isDayAvailable(day)) {
       openModal(day);
     }
+
   });
 
   doorsContainer.appendChild(door);
