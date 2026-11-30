@@ -138,6 +138,7 @@ footer {
 .modal p {
   line-height: 1.7;
   font-size: 16px;
+  white-space: pre-line;
 }
 
 .close {
@@ -216,28 +217,18 @@ footer {
 </div>
 
 <script>
-/* =================================
-   IMPOSTAZIONI DEL CALENDARIO
-   ================================= */
-
-// false = calendario con date reali
-// true = modalità prova, tutte le porticine aperte
+/* IMPOSTAZIONI DEL CALENDARIO */
 
 const TEST_MODE = false;
-
-// Anno del calendario
 const CALENDAR_YEAR = 2026;
-
-// Mese: 11 corrisponde a dicembre
 const CALENDAR_MONTH = 11;
 
 
-/* =================================
-   CONTENUTI DELLE 24 PORTICINE
-   ================================= */
+/* CONTENUTI DELLE 24 PORTICINE */
 
 const surprises = [
-  ["Benvenuti nelle 24 Porticine!", "Benvenuti nelle 24 Porticine! Per tutto dicembre esploreremo insieme l'Insubria, tra luoghi da scoprire e storie da ascoltare."],
+
+  ["Montevecchia – Tra piramidi misteriose e profumo di vino", "E se ti dicessi che in Brianza esistono tre colline che ricordano le piramidi egizie?\n\nIl nostro viaggio comincia a Montevecchia, tra le dolci colline della Valle del Curone, in un paesaggio che custodisce una curiosità davvero particolare.\n\nQui si trovano le cosiddette Piramidi di Montevecchia: tre rilievi dalla forma che richiama quella delle antiche piramidi a gradoni. Furono individuati attraverso osservazioni aeree e satellitari nel 2001 dall’architetto Vincenzo Di Gregorio.\n\nMa sono davvero antiche costruzioni realizzate dall’uomo? C’è chi sostiene che siano state modellate per scopi astronomici e rituali, ipotizzando anche un collegamento con la disposizione delle stelle della cintura di Orione. Si tratta però di ipotesi, non di una ricostruzione archeologica accertata. Ed è proprio questo alone di mistero a renderle così affascinanti.\n\nE Montevecchia non è soltanto mistero. Le sue colline terrazzate raccontano anche una lunga tradizione agricola, fatta di vigneti, cascine e lavoro paziente. Qui la vite trova spazio sui pendii, contribuendo a creare uno dei paesaggi più caratteristici della Brianza. E naturalmente non manca il vino, espressione di questo territorio.\n\nUn luogo dove storia, natura, curiosità e sapori si incontrano, invitandoci a guardare la Brianza con occhi diversi.\n\nLA CURIOSITÀ DEL GIORNO\nConoscevi già le Piramidi di Montevecchia oppure è la prima volta che ne senti parlare?\n\nIl nostro viaggio nell’Insubria è appena cominciato!\n\nNota: le interpretazioni sulle cosiddette piramidi sono ipotesi e non fatti archeologici accertati."],
 
   ["Un borgo da indovinare", "Riesci a riconoscere questo angolo nascosto dell'Insubria? Osserva gli indizi e prova a indovinare la destinazione!"],
 
@@ -286,12 +277,11 @@ const surprises = [
   ["Una sorpresa speciale", "Questa porticina è una piccola sorpresa in più. Il nostro viaggio nell'Insubria continua!"],
 
   ["Il viaggio continua", "Siamo arrivati all'ultima porticina! Grazie per aver viaggiato con noi. L'Insubria è piena di storie: ci sono ancora tante strade da percorrere insieme."]
+
 ];
 
 
-/* =================================
-   POSIZIONE DELLE PORTICINE
-   ================================= */
+/* POSIZIONE DELLE PORTICINE */
 
 const positions = [
   [16.3,23.4],[16.6,31.9],[27,33.2],[8.2,41.7],
@@ -303,9 +293,7 @@ const positions = [
 ];
 
 
-/* =================================
-   ELEMENTI DELLA PAGINA
-   ================================= */
+/* ELEMENTI DELLA PAGINA */
 
 const doorsContainer = document.getElementById("doors");
 const modal = document.getElementById("modal");
@@ -318,9 +306,7 @@ const modalText = document.getElementById("modalText");
 let previousFocus = null;
 
 
-/* =================================
-   CONTROLLO DELLE DATE
-   ================================= */
+/* CONTROLLO DELLE DATE */
 
 function isDayAvailable(day) {
 
@@ -346,9 +332,7 @@ function isDayAvailable(day) {
 }
 
 
-/* =================================
-   APERTURA DELLA PORTICINA
-   ================================= */
+/* APERTURA DELLA PORTICINA */
 
 function openModal(day) {
 
@@ -373,9 +357,7 @@ function openModal(day) {
 }
 
 
-/* =================================
-   CHIUSURA DELLA FINESTRA
-   ================================= */
+/* CHIUSURA DELLA FINESTRA */
 
 function closeModal() {
 
@@ -390,9 +372,7 @@ function closeModal() {
 }
 
 
-/* =================================
-   CREAZIONE DELLE 24 PORTICINE
-   ================================= */
+/* CREAZIONE DELLE 24 PORTICINE */
 
 surprises.forEach((surprise, index) => {
 
@@ -433,16 +413,9 @@ surprises.forEach((surprise, index) => {
 });
 
 
-/* =================================
-   EVENTI DI CHIUSURA
-   ================================= */
-
-// Pulsante Torna alle porticine
+/* EVENTI DI CHIUSURA */
 
 closeButton.addEventListener("click", closeModal);
-
-
-// Clic fuori dal riquadro
 
 modal.addEventListener("click", (event) => {
 
@@ -451,9 +424,6 @@ modal.addEventListener("click", (event) => {
   }
 
 });
-
-
-// Tasto ESC della tastiera
 
 document.addEventListener("keydown", (event) => {
 
