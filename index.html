@@ -58,15 +58,6 @@ h1 {
   height: auto;
 }
 
-#doors {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 5;
-  pointer-events: none;
-}
-
 .door {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -77,8 +68,7 @@ h1 {
   background: transparent;
   cursor: pointer;
   padding: 0;
-  z-index: 6;
-  pointer-events: auto;
+  z-index: 2;
 }
 
 .door:focus-visible {
@@ -93,6 +83,9 @@ h1 {
 .door.new-door {
   width: 9%;
   height: 6%;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 footer {
@@ -111,7 +104,6 @@ footer {
   background: #211812dd;
   align-items: center;
   justify-content: center;
-  overflow-y: auto;
 }
 
 .modal.show {
@@ -120,36 +112,15 @@ footer {
 
 .modal-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  width: min(100%, 620px);
-  max-height: calc(100vh - 36px);
-  max-height: calc(100dvh - 36px);
-  margin: auto;
-  overflow: hidden;
-  padding: 24px 24px 18px;
+  width: min(100%, 440px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 30px 24px;
   border: 2px solid #c69a55;
   border-radius: 12px;
   background: #fff8e9;
   color: #51382b;
   box-shadow: 0 12px 40px #0005;
-}
-
-.modal-content {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0 4px;
-}
-
-.modal-image {
-  display: none;
-  width: 100%;
-  max-height: 230px;
-  object-fit: cover;
-  object-position: center;
-  border-radius: 8px;
-  margin: 0 0 16px;
 }
 
 .modal-number {
@@ -168,12 +139,18 @@ footer {
   line-height: 1.7;
   font-size: 16px;
   white-space: pre-line;
-  text-align: left;
+}
+
+.modal-image {
+  display: block;
+  width: 100%;
+  max-height: 230px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 14px auto 18px;
 }
 
 .close {
-  flex: 0 0 auto;
-  align-self: center;
   margin-top: 12px;
   padding: 11px 22px;
   border: 1px solid #9c493f;
@@ -198,13 +175,7 @@ footer {
   }
 
   .modal-card {
-    max-height: calc(100vh - 24px);
-    max-height: calc(100dvh - 24px);
-    padding: 18px 14px 14px;
-  }
-
-  .modal-image {
-    max-height: 190px;
+    padding: 25px 18px;
   }
 }
 </style>
@@ -223,8 +194,10 @@ footer {
 </header>
 
 <main class="calendar">
-  <img src="Calendario.png"
-       alt="Calendario dell'Avvento 24 Porticine">
+  <img
+    src="Calendario.png"
+    alt="Calendario dell'Avvento 24 Porticine"
+  >
   <div id="doors"></div>
 </main>
 
@@ -233,20 +206,20 @@ footer {
   Piccole scoperte, grandi emozioni
 </footer>
 
-<div class="modal" id="modal"
-     role="dialog" aria-modal="true"
-     aria-labelledby="modalTitle"
-     aria-describedby="modalText"
-     aria-hidden="true">
-
+<div
+  class="modal"
+  id="modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modalTitle"
+  aria-describedby="modalText"
+  aria-hidden="true"
+>
   <div class="modal-card">
-    <div class="modal-content">
-      <div class="modal-number" id="modalNumber"></div>
-      <img class="modal-image" id="modalImage" src="" alt="">
-      <h2 id="modalTitle"></h2>
-      <p id="modalText"></p>
-    </div>
-
+    <div class="modal-number" id="modalNumber"></div>
+    <h2 id="modalTitle"></h2>
+    <img id="modalImage" class="modal-image" alt="" hidden>
+    <p id="modalText"></p>
     <button class="close" id="closeButton" type="button">
       Torna alle porticine
     </button>
@@ -254,176 +227,77 @@ footer {
 </div>
 
 <script>
+/* =================================
+   IMPOSTAZIONI DEL CALENDARIO
+   ================================= */
 
-/* IMPOSTAZIONI */
+// false = calendario con date reali
+// true = modalità prova, tutte le porticine aperte
 
+const TEST_MODE = false;
+
+// Anno del calendario
 const CALENDAR_YEAR = 2026;
+
+// Mese: 11 corrisponde a dicembre
 const CALENDAR_MONTH = 11;
 
 
-/* RACCONTI DELLE PORTICINE */
+/* =================================
+   CONTENUTI DELLE 24 PORTICINE
+   ================================= */
 
 const surprises = [
+  ["Montevecchia – Tra piramidi misteriose e profumo di vino", "E se ti dicessi che in Brianza esistono tre colline che ricordano le piramidi egizie?\n\nIl nostro viaggio comincia a Montevecchia, tra le colline della Valle del Curone. Qui si trovano le cosiddette Piramidi di Montevecchia: tre rilievi dalla forma che richiama le antiche piramidi a gradoni. Furono individuate attraverso osservazioni aeree e satellitari, ma le interpretazioni sulle loro origini e su un possibile uso astronomico restano ipotesi, non fatti archeologici accertati.\n\nE Montevecchia non è soltanto mistero: le sue colline terrazzate raccontano una lunga tradizione agricola, fatta di vigneti, cascine e lavoro paziente.\n\nLA CURIOSITÀ DEL GIORNO\nConoscevi già le Piramidi di Montevecchia? Il nostro viaggio nell’Insubria è appena cominciato!", "Montevecchia.JPG"],
 
-[
-"Montevecchia – Tra piramidi misteriose e profumo di vino",
-`E se ti dicessi che in Brianza esistono tre colline che ricordano le piramidi egizie?
+  ["Asso – Dove l'acqua faceva girare la vita", "C'è stato un tempo in cui il rumore dell'acqua era il suono del lavoro e della vita quotidiana. Ad Asso, lungo il Lambro, la Valle dei Mulini conserva le tracce di quel mondo.\n\nPer secoli l'acqua ha mosso ruote, macine e attrezzi, accompagnando il lavoro di mugnai e artigiani. Tra le testimonianze più antiche c'è il Mulino Valsecchi, il cui diritto all'utilizzo delle acque risale al 1369. Poco più a valle si trova il Mulino Mauri, legato da generazioni alla famiglia che ne custodisce la memoria.\n\nUna piccola curiosità? Al Mulino Mauri una campanella avvisava il mugnaio quando il sacco nella tramoggia si svuotava.\n\nLA CURIOSITÀ DEL GIORNO\nUn semplice campanello: un piccolo ingegno che racconta la vita di un tempo.", "Mulini-di-Asso.jpg"],
 
-Il nostro viaggio comincia a Montevecchia, tra le dolci colline della Valle del Curone, in un paesaggio che custodisce una curiosità davvero particolare.
+  ["L'Abbazia di San Pietro al Monte – Il tesoro nascosto tra i boschi", "Ci sono luoghi che non si raggiungono semplicemente in auto. Bisogna conquistarli passo dopo passo, attraversando il bosco.\n\nSopra Civate, sulle pendici del Monte Cornizzolo, sorge l'Abbazia di San Pietro al Monte. La tradizione racconta che il principe longobardo Adelchi, figlio di Desiderio, riacquistò miracolosamente la vista dopo averla perduta durante una battuta di caccia. Per ringraziare, il re avrebbe fatto costruire una chiesa. È una leggenda, mentre le testimonianze storiche del complesso risalgono all'alto Medioevo e l'attuale struttura romanica si sviluppò soprattutto tra XI e XII secolo.\n\nAll'interno, affreschi e decorazioni raccontano anche immagini dell'Apocalisse, tra cui il drago sconfitto dall'arcangelo Michele.\n\nLA CURIOSITÀ DEL GIORNO\nIl drago che si vede nell'abbazia richiama il racconto dell'Apocalisse di San Giovanni.", "Abbazia-San-Pietro-al-Monte.jpg"],
 
-Qui si trovano le cosiddette Piramidi di Montevecchia: tre rilievi dalla forma che richiama quella delle antiche piramidi a gradoni. Furono individuati attraverso osservazioni aeree e satellitari nel 2001 dall'architetto Vincenzo Di Gregorio.
+  ["La rana del Duomo di Como – La piccola custode di una grande leggenda", "Tra le decorazioni del Duomo di Como si nasconde un dettaglio curioso: una rana scolpita sulla porta settentrionale, conosciuta come Porta della Rana. Il portale rinascimentale, realizzato dalla bottega dei fratelli Rodari, fu completato nel 1507.\n\nLa tradizione racconta che, durante una grande piena del lago, una rana si arrampicò sul portale per salvarsi e, conquistata dalla bellezza della cattedrale, rimase lì trasformandosi in pietra. È una storia popolare, non la cronaca di un evento documentato.\n\nNell'Ottocento si diffuse anche la voce di un tesoro nascosto vicino alla rana: nel 1852 si scavò persino nei pressi della porta, ma il tesoro non fu trovato.\n\nLA CURIOSITÀ DEL GIORNO\nNel 1912 la rana fu danneggiata con un martello e perse la testa: oggi ne resta il corpo scolpito.", "Rana-Duomo-di-Como.jpg"],
 
-Ma sono davvero antiche costruzioni realizzate dall'uomo? C'è chi sostiene che siano state modellate per scopi astronomici e rituali, ipotizzando anche un collegamento con la disposizione delle stelle della cintura di Orione. Si tratta però di ipotesi, non di una ricostruzione archeologica accertata.
+  ["Villincino – Le pietre che ricordano i Carpani", "A pochi minuti dal centro di Erba si incontra Villincino, un piccolo borgo medievale che conserva ancora l'atmosfera di un antico abitato fortificato. Qui sorgeva la rocca della famiglia Carpani, legata ai Visconti di Milano.\n\nTra i dettagli da osservare ci sono l'ingresso di Piazza Torre, con la sua bifora, e la Pusterla, la torre d'accesso settentrionale. Poco distante si trova lo Stallazzo: il nome ricorda la sua funzione originaria, uno spazio destinato ad accogliere cavalli e muli, poi trasformato in abitazione.\n\nLe pietre del borgo raccontano famiglie, conflitti e abitudini che hanno attraversato la storia di Erba.\n\nLA CURIOSITÀ DEL GIORNO\nLo Stallazzo fu abitato anche dall'ultima discendente della famiglia Carpani.", "Villincino-Erba.png"],
 
-E Montevecchia non è soltanto mistero. Le sue colline terrazzate raccontano anche una lunga tradizione agricola, fatta di vigneti, cascine e lavoro paziente. Qui la vite trova spazio sui pendii, contribuendo a creare uno dei paesaggi più caratteristici della Brianza.
+  ["Montorfano – Il piccolo lago nato dai ghiacci", "Ci sono laghi che si fanno notare per la loro grandezza e altri che conquistano con il silenzio. Il lago di Montorfano appartiene alla seconda categoria.\n\nÈ il più piccolo dei laghi briantei, raccolto in una conca naturale tra boschi, canneti e rilievi morenici: un paesaggio modellato dall'azione dei ghiacciai.\n\nNel 1918, durante alcuni lavori per la ricerca della torba, sulla riva settentrionale vennero alla luce i resti di un antico insediamento su palafitte, risalente all'età del Bronzo. Pensa: molto prima dei nostri paesi, qualcuno viveva già sulle rive di questo lago!\n\nOggi l'area è protetta da una Riserva Naturale istituita nel 1984.\n\nLA CURIOSITÀ DEL GIORNO\nUn lago piccolo nelle dimensioni, ma con una storia di oltre tremila anni.", "Lago-di-Montorfano.jpg"],
 
-Un luogo dove storia, natura, curiosità e sapori si incontrano, invitandoci a guardare la Brianza con occhi diversi.
-
-LA CURIOSITÀ DEL GIORNO
-
-Conoscevi già le Piramidi di Montevecchia oppure è la prima volta che ne senti parlare?
-
-Il nostro viaggio nell'Insubria è appena cominciato!
-
-Nota: le interpretazioni sulle cosiddette piramidi sono ipotesi e non fatti archeologici accertati.`
-],
-
-[
-"Un borgo da indovinare",
-"Riesci a riconoscere questo angolo nascosto dell'Insubria? Osserva gli indizi e prova a indovinare la destinazione!"
-],
-
-[
-"Tra vicoli e storia",
-"Oggi entriamo a Villincino, un piccolo borgo nel territorio di Erba. Lasciati accompagnare tra le sue atmosfere e i suoi scorci."
-],
-
-[
-"Un lago da scoprire",
-"Una piccola pausa sulle rive del Lago di Montorfano: natura, silenzio e paesaggi da osservare con calma."
-],
-
-[
-"Montorfano",
-"Oggi andiamo alla scoperta del Lago di Montorfano e dei suoi dintorni."
-],
-
-[
-"Tre laghi, tre atmosfere",
-"Montorfano, Segrino e Pusiano: tre specchi d'acqua, tre paesaggi diversi. Quale ti piacerebbe visitare?"
-],
-
-[
-"Un indizio d'acqua",
-"C'è un luogo in cui l'acqua regala uno spettacolo particolare. Riesci a indovinare dove siamo?"
-],
-
-[
-"Fiumelatte",
-"Oggi ci spostiamo a Fiumelatte, frazione di Varenna, per scoprire il suo corso d'acqua così particolare."
-],
-
-[
-"Una fortezza sul lago",
-"Sulle alture di Como ci aspetta un luogo che racconta secoli di storia. Sai già di quale castello parliamo?"
-],
-
-[
-"Castel Baradello",
-"Una tappa panoramica e ricca di storia: oggi il protagonista è il Castel Baradello, sopra Como."
-],
-
-[
-"Verso la montagna",
-"Si sale! Oggi lo sguardo si sposta verso le montagne dell'Alta Brianza. Pronti a camminare?"
-],
-
-[
-"Tra monti e sentieri",
-"Monte Bollettone e Montevecchia: due paesaggi da vivere con scarpe comode e tanta voglia di esplorare."
-],
-
-[
-"La forza dell'acqua",
-"Oggi ci aspetta un ambiente naturale spettacolare: l'Orrido di Bellano, sul ramo lecchese del Lago di Como."
-],
-
-[
-"Indovina la cascata",
-"Un nuovo indizio ci porta vicino ad Asso. Riconosci questo angolo d'acqua?"
-],
-
-[
-"La cascata della Vallategna",
-"Oggi scopriamo la Cascata della Vallategna e il territorio che la circonda."
-],
-
-[
-"Oltreconfine",
-"Il nostro viaggio supera il confine e ci porta verso il Canton Ticino. Hai già indovinato la destinazione?"
-],
-
-[
-"Morcote",
-"Un borgo affacciato sul lago, scorci suggestivi e vicoli da percorrere senza fretta: oggi siamo a Morcote."
-],
-
-[
-"Un giardino sul lago",
-"A Morcote ci aspetta anche il Parco Scherrer, un luogo in cui natura e architetture si incontrano."
-],
-
-[
-"Una passeggiata speciale",
-"Oggi torniamo a osservare il paesaggio del Ticino da un punto di vista diverso."
-],
-
-[
-"Un borgo sul Lario",
-"Oggi ci spostiamo sulle rive del Lago di Como, tra scorci, vicoli e atmosfere da cartolina."
-],
-
-[
-"Varenna, da vicino",
-"A volte basta soffermarsi su un dettaglio per scoprire un luogo in modo nuovo. Oggi guardiamo Varenna con occhi diversi."
-],
-
-[
-"Natale a Lecco",
-"Le luci, le decorazioni e l'atmosfera natalizia arrivano anche sulle sponde del nostro lago. Oggi siamo a Lecco!"
-],
-
-[
-"La tua porticina preferita",
-"Siamo quasi alla fine del viaggio! Quale luogo, storia o scoperta ti è rimasta più nel cuore?"
-],
-
-[
-"Una sorpresa speciale",
-"Questa porticina è una piccola sorpresa in più. Il nostro viaggio nell'Insubria continua!"
-],
-
-[
-"Il viaggio continua",
-"Siamo arrivati all'ultima porticina! Grazie per aver viaggiato con noi. L'Insubria è piena di storie: ci sono ancora tante strade da percorrere insieme."
-]
-
+  ["Un indizio d'acqua", "C'è un luogo in cui l'acqua regala uno spettacolo particolare. Riesci a indovinare dove siamo?"],
+  ["Fiumelatte", "Oggi ci spostiamo a Fiumelatte, frazione di Varenna, per scoprire il suo corso d'acqua così particolare."],
+  ["Una fortezza sul lago", "Sulle alture di Como ci aspetta un luogo che racconta secoli di storia. Sai già di quale castello parliamo?"],
+  ["Castel Baradello", "Una tappa panoramica e ricca di storia: oggi il protagonista è il Castel Baradello, sopra Como."],
+  ["Verso la montagna", "Si sale! Oggi lo sguardo si sposta verso le montagne dell'Alta Brianza. Pronti a camminare?"],
+  ["Tra monti e sentieri", "Monte Bollettone e Montevecchia: due paesaggi da vivere con scarpe comode e tanta voglia di esplorare."],
+  ["La forza dell'acqua", "Oggi ci aspetta un ambiente naturale spettacolare: l'Orrido di Bellano, sul ramo lecchese del Lago di Como."],
+  ["Indovina la cascata", "Un nuovo indizio ci porta vicino ad Asso. Riconosci questo angolo d'acqua?"],
+  ["La cascata della Vallategna", "Oggi scopriamo la Cascata della Vallategna e il territorio che la circonda."],
+  ["Oltreconfine", "Il nostro viaggio supera il confine e ci porta verso il Canton Ticino. Hai già indovinato la destinazione?"],
+  ["Morcote", "Un borgo affacciato sul lago, scorci suggestivi e vicoli da percorrere senza fretta: oggi siamo a Morcote."],
+  ["Un giardino sul lago", "A Morcote ci aspetta anche il Parco Scherrer, un luogo in cui natura e architetture si incontrano."],
+  ["Una passeggiata speciale", "Oggi torniamo a osservare il paesaggio del Ticino da un punto di vista diverso."],
+  ["Un borgo sul Lario", "Oggi ci spostiamo sulle rive del Lago di Como, tra scorci, vicoli e atmosfere da cartolina."],
+  ["Varenna, da vicino", "A volte basta soffermarsi su un dettaglio per scoprire un luogo in modo nuovo. Oggi guardiamo Varenna con occhi diversi."],
+  ["Natale a Lecco", "Le luci, le decorazioni e l'atmosfera natalizia arrivano anche sulle sponde del nostro lago. Oggi siamo a Lecco!"],
+  ["La tua porticina preferita", "Siamo quasi alla fine del viaggio! Quale luogo, storia o scoperta ti è rimasta più nel cuore?"],
+  ["Una sorpresa speciale", "Questa porticina è una piccola sorpresa in più. Il nostro viaggio nell'Insubria continua!"]
 ];
 
 
-/* POSIZIONI DELLE PORTICINE */
+/* =================================
+   POSIZIONE DELLE PORTICINE
+   ================================= */
 
 const positions = [
-[16.3,23.4],[16.6,31.9],[27,33.2],[8.2,41.7],
-[38.2,42.3],[50.5,42.6],[71.9,42.3],[90.7,42.3],
-[12.4,51.4],[28.2,51.4],[44.1,51.4],[61.6,51.4],
-[77,51.4],[92.4,51.4],[8.6,61.8],[25.7,61.8],
-[42.8,61.8],[55.6,61.8],[74.4,61.8],[90.7,61.8],
-[17.1,71.6],[38.5,71.6],[61,90],[84,90]
+  [16.3,23.4],[16.6,31.9],[27,33.2],[8.2,41.7],
+  [38.2,42.3],[50.5,42.6],[71.9,42.3],[90.7,42.3],
+  [12.4,51.4],[28.2,51.4],[44.1,51.4],[61.6,51.4],
+  [77,51.4],[92.4,51.4],[8.6,61.8],[25.7,61.8],
+  [42.8,61.8],[55.6,61.8],[74.4,61.8],[90.7,61.8],
+  [17.1,71.6],[38.5,71.6],[61,90],[84,90]
 ];
 
 
-/* ELEMENTI DELLA PAGINA */
+/* =================================
+   ELEMENTI DELLA PAGINA
+   ================================= */
 
 const doorsContainer = document.getElementById("doors");
 const modal = document.getElementById("modal");
@@ -434,48 +308,40 @@ const modalTitle = document.getElementById("modalTitle");
 const modalText = document.getElementById("modalText");
 const modalImage = document.getElementById("modalImage");
 
+let previousFocus = null;
 
-/* CONTROLLO DATE */
+
+/* =================================
+   CONTROLLO DELLE DATE
+   ================================= */
 
 function isDayAvailable(day) {
 
-  // Prima porticina aperta in anteprima
-  // il 30 novembre e il 1 dicembre 2026.
-
-  if (day === 1) {
-    const oggi = new Date();
-
-    const dataLocale = [
-      oggi.getFullYear(),
-      String(oggi.getMonth() + 1).padStart(2, "0"),
-      String(oggi.getDate()).padStart(2, "0")
-    ].join("-");
-
-    return dataLocale === "2026-11-30" ||
-           dataLocale === "2026-12-01";
+  if (TEST_MODE) {
+    return true;
   }
 
-  // Apertura normale delle altre porticine.
+  const today = new Date();
 
-  const oggi = new Date();
-
-  const dataOggi = new Date(
-    oggi.getFullYear(),
-    oggi.getMonth(),
-    oggi.getDate()
+  const todayDate = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
   );
 
-  const dataApertura = new Date(
+  const openingDate = new Date(
     CALENDAR_YEAR,
     CALENDAR_MONTH,
     day
   );
 
-  return dataOggi >= dataApertura;
+  return todayDate >= openingDate;
 }
 
 
-/* APERTURA RACCONTO */
+/* =================================
+   APERTURA DELLA PORTICINA
+   ================================= */
 
 function openModal(day) {
 
@@ -483,27 +349,23 @@ function openModal(day) {
 
   if (!surprise) return;
 
+  previousFocus = document.activeElement;
+
   modalNumber.textContent =
     "PORTICINA " + String(day).padStart(2, "0");
 
   modalTitle.textContent = surprise[0];
   modalText.textContent = surprise[1];
 
-  // Fotografia personale della prima porticina.
-
-  if (day === 1) {
-    modalImage.src = "Montevecchia.JPG";
-    modalImage.alt = "Montevecchia, arco in pietra e sentieri";
-    modalImage.style.display = "block";
+  if (surprise[2]) {
+    modalImage.src = surprise[2];
+    modalImage.alt = surprise[0];
+    modalImage.hidden = false;
   } else {
     modalImage.removeAttribute("src");
     modalImage.alt = "";
-    modalImage.style.display = "none";
+    modalImage.hidden = true;
   }
-
-  // Riporta il contenuto all'inizio quando si apre.
-
-  modal.querySelector(".modal-content").scrollTop = 0;
 
   modal.classList.add("show");
   modal.setAttribute("aria-hidden", "false");
@@ -514,7 +376,9 @@ function openModal(day) {
 }
 
 
-/* CHIUSURA RACCONTO */
+/* =================================
+   CHIUSURA DELLA FINESTRA
+   ================================= */
 
 function closeModal() {
 
@@ -522,10 +386,16 @@ function closeModal() {
   modal.setAttribute("aria-hidden", "true");
 
   document.body.style.overflow = "";
+
+  if (previousFocus) {
+    previousFocus.focus();
+  }
 }
 
 
-/* CREAZIONE PORTICINE */
+/* =================================
+   CREAZIONE DELLE 24 PORTICINE
+   ================================= */
 
 surprises.forEach((surprise, index) => {
 
@@ -544,21 +414,21 @@ surprises.forEach((surprise, index) => {
     door.classList.add("new-door");
   }
 
-  door.disabled = !isDayAvailable(day);
+  const available = isDayAvailable(day);
+
+  door.disabled = !available;
 
   door.setAttribute(
     "aria-label",
-    door.disabled
-      ? "Porticina " + day + ", non ancora disponibile"
-      : "Apri la porticina " + day
+    available
+      ? "Apri la porticina " + day
+      : "Porticina " + day + ", non ancora disponibile"
   );
 
   door.addEventListener("click", () => {
-
     if (isDayAvailable(day)) {
       openModal(day);
     }
-
   });
 
   doorsContainer.appendChild(door);
@@ -566,13 +436,16 @@ surprises.forEach((surprise, index) => {
 });
 
 
-/* EVENTI DI CHIUSURA */
+/* =================================
+   EVENTI DI CHIUSURA
+   ================================= */
 
-closeButton.addEventListener("click", (event) => {
-  event.preventDefault();
-  event.stopPropagation();
-  closeModal();
-});
+// Pulsante Torna alle porticine
+
+closeButton.addEventListener("click", closeModal);
+
+
+// Clic fuori dal riquadro
 
 modal.addEventListener("click", (event) => {
 
@@ -581,6 +454,9 @@ modal.addEventListener("click", (event) => {
   }
 
 });
+
+
+// Tasto ESC della tastiera
 
 document.addEventListener("keydown", (event) => {
 
