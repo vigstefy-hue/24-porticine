@@ -57,6 +57,17 @@ h1 {
   height: auto;
 }
 
+/* LIVELLO DELLE PORTICINE */
+
+#doors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
 .door {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -67,7 +78,9 @@ h1 {
   background: transparent;
   cursor: pointer;
   padding: 0;
-  z-index: 2;
+  z-index: 6;
+  pointer-events: auto;
+  touch-action: manipulation;
 }
 
 .door:focus-visible {
@@ -138,6 +151,7 @@ footer {
   line-height: 1.7;
   font-size: 16px;
   white-space: pre-line;
+  text-align: left;
 }
 
 .modal-image {
@@ -226,19 +240,16 @@ footer {
 </div>
 
 <script>
+
 /* =================================
    IMPOSTAZIONI DEL CALENDARIO
    ================================= */
 
-// false = calendario con date reali
-// true = modalità prova, tutte le porticine aperte
+// Modalità normale: apertura secondo le date reali
 
 const TEST_MODE = false;
 
-// Anno del calendario
 const CALENDAR_YEAR = 2026;
-
-// Mese: 11 corrisponde a dicembre
 const CALENDAR_MONTH = 11;
 
 
@@ -247,59 +258,113 @@ const CALENDAR_MONTH = 11;
    ================================= */
 
 const surprises = [
-  ["Montevecchia – Tra piramidi misteriose e profumo di vino", "E se ti dicessi che in Brianza esistono tre colline che ricordano le piramidi egizie?\n\nIl nostro viaggio comincia a Montevecchia, tra le colline della Valle del Curone. Qui si trovano le cosiddette Piramidi di Montevecchia: tre rilievi dalla forma che richiama le antiche piramidi a gradoni. Furono individuate attraverso osservazioni aeree e satellitari, ma le interpretazioni sulle loro origini e su un possibile uso astronomico restano ipotesi, non fatti archeologici accertati.\n\nE Montevecchia non è soltanto mistero: le sue colline terrazzate raccontano una lunga tradizione agricola, fatta di vigneti, cascine e lavoro paziente.\n\nLA CURIOSITÀ DEL GIORNO\nConoscevi già le Piramidi di Montevecchia? Il nostro viaggio nell’Insubria è appena cominciato!", "Montevecchia.JPG"],
 
-  ["Asso – Dove l'acqua faceva girare la vita", "C'è stato un tempo in cui il rumore dell'acqua era il suono del lavoro e della vita quotidiana. Ad Asso, lungo il Lambro, la Valle dei Mulini conserva le tracce di quel mondo.\n\nPer secoli l'acqua ha mosso ruote, macine e attrezzi, accompagnando il lavoro di mugnai e artigiani. Tra le testimonianze più antiche c'è il Mulino Valsecchi, il cui diritto all'utilizzo delle acque risale al 1369. Poco più a valle si trova il Mulino Mauri, legato da generazioni alla famiglia che ne custodisce la memoria.\n\nUna piccola curiosità? Al Mulino Mauri una campanella avvisava il mugnaio quando il sacco nella tramoggia si svuotava.\n\nLA CURIOSITÀ DEL GIORNO\nUn semplice campanello: un piccolo ingegno che racconta la vita di un tempo.", "Mulini-di-Asso.jpg"],
+  ["Montevecchia – Tra piramidi misteriose e profumo di vino",
+  "E se ti dicessi che in Brianza esistono tre colline che ricordano le piramidi egizie?\n\nIl nostro viaggio comincia a Montevecchia, tra le colline della Valle del Curone. Qui si trovano le cosiddette Piramidi di Montevecchia: tre rilievi dalla forma che richiama le antiche piramidi a gradoni. Furono individuate attraverso osservazioni aeree e satellitari, ma le interpretazioni sulle loro origini e su un possibile uso astronomico restano ipotesi, non fatti archeologici accertati.\n\nE Montevecchia non è soltanto mistero: le sue colline terrazzate raccontano una lunga tradizione agricola, fatta di vigneti, cascine e lavoro paziente.\n\nLA CURIOSITÀ DEL GIORNO\nConoscevi già le Piramidi di Montevecchia? Il nostro viaggio nell’Insubria è appena cominciato!",
+  "Montevecchia.JPG"],
 
-  ["L'Abbazia di San Pietro al Monte – Il tesoro nascosto tra i boschi", "Ci sono luoghi che non si raggiungono semplicemente in auto. Bisogna conquistarli passo dopo passo, attraversando il bosco.\n\nSopra Civate, sulle pendici del Monte Cornizzolo, sorge l'Abbazia di San Pietro al Monte. La tradizione racconta che il principe longobardo Adelchi, figlio di Desiderio, riacquistò miracolosamente la vista dopo averla perduta durante una battuta di caccia. Per ringraziare, il re avrebbe fatto costruire una chiesa. È una leggenda, mentre le testimonianze storiche del complesso risalgono all'alto Medioevo e l'attuale struttura romanica si sviluppò soprattutto tra XI e XII secolo.\n\nAll'interno, affreschi e decorazioni raccontano anche immagini dell'Apocalisse, tra cui il drago sconfitto dall'arcangelo Michele.\n\nLA CURIOSITÀ DEL GIORNO\nIl drago che si vede nell'abbazia richiama il racconto dell'Apocalisse di San Giovanni.", "Abbazia-San-Pietro-al-Monte.jpg"],
+  ["Asso – Dove l'acqua faceva girare la vita",
+  "C'è stato un tempo in cui il rumore dell'acqua era il suono del lavoro e della vita quotidiana. Ad Asso, lungo il Lambro, la Valle dei Mulini conserva le tracce di quel mondo.\n\nPer secoli l'acqua ha mosso ruote, macine e attrezzi, accompagnando il lavoro di mugnai e artigiani. Tra le testimonianze più antiche c'è il Mulino Valsecchi, il cui diritto all'utilizzo delle acque risale al 1369. Poco più a valle si trova il Mulino Mauri, legato da generazioni alla famiglia che ne custodisce la memoria.\n\nUna piccola curiosità? Al Mulino Mauri una campanella avvisava il mugnaio quando il sacco nella tramoggia si svuotava.\n\nLA CURIOSITÀ DEL GIORNO\nUn semplice campanello: un piccolo ingegno che racconta la vita di un tempo.",
+  "Mulini-di-Asso.jpg"],
 
-  ["La rana del Duomo di Como – La piccola custode di una grande leggenda", "Tra le decorazioni del Duomo di Como si nasconde un dettaglio curioso: una rana scolpita sulla porta settentrionale, conosciuta come Porta della Rana. Il portale rinascimentale, realizzato dalla bottega dei fratelli Rodari, fu completato nel 1507.\n\nLa tradizione racconta che, durante una grande piena del lago, una rana si arrampicò sul portale per salvarsi e, conquistata dalla bellezza della cattedrale, rimase lì trasformandosi in pietra. È una storia popolare, non la cronaca di un evento documentato.\n\nNell'Ottocento si diffuse anche la voce di un tesoro nascosto vicino alla rana: nel 1852 si scavò persino nei pressi della porta, ma il tesoro non fu trovato.\n\nLA CURIOSITÀ DEL GIORNO\nNel 1912 la rana fu danneggiata con un martello e perse la testa: oggi ne resta il corpo scolpito.", "Rana-Duomo-di-Como.jpg"],
+  ["L'Abbazia di San Pietro al Monte – Il tesoro nascosto tra i boschi",
+  "Ci sono luoghi che non si raggiungono semplicemente in auto. Bisogna conquistarli passo dopo passo, attraversando il bosco.\n\nSopra Civate, sulle pendici del Monte Cornizzolo, sorge l'Abbazia di San Pietro al Monte. La tradizione racconta che il principe longobardo Adelchi, figlio di Desiderio, riacquistò miracolosamente la vista dopo averla perduta durante una battuta di caccia. Per ringraziare, il re avrebbe fatto costruire una chiesa. È una leggenda, mentre le testimonianze storiche del complesso risalgono all'alto Medioevo e l'attuale struttura romanica si sviluppò soprattutto tra XI e XII secolo.\n\nAll'interno, affreschi e decorazioni raccontano anche immagini dell'Apocalisse, tra cui il drago sconfitto dall'arcangelo Michele.\n\nLA CURIOSITÀ DEL GIORNO\nIl drago che si vede nell'abbazia richiama il racconto dell'Apocalisse di San Giovanni.",
+  "Abbazia-San-Pietro-al-Monte.jpg"],
 
-  ["Villincino – Le pietre che ricordano i Carpani", "A pochi minuti dal centro di Erba si incontra Villincino, un piccolo borgo medievale che conserva ancora l'atmosfera di un antico abitato fortificato. Qui sorgeva la rocca della famiglia Carpani, legata ai Visconti di Milano.\n\nTra i dettagli da osservare ci sono l'ingresso di Piazza Torre, con la sua bifora, e la Pusterla, la torre d'accesso settentrionale. Poco distante si trova lo Stallazzo: il nome ricorda la sua funzione originaria, uno spazio destinato ad accogliere cavalli e muli, poi trasformato in abitazione.\n\nLe pietre del borgo raccontano famiglie, conflitti e abitudini che hanno attraversato la storia di Erba.\n\nLA CURIOSITÀ DEL GIORNO\nLo Stallazzo fu abitato anche dall'ultima discendente della famiglia Carpani.", "Villincino-Erba.png"],
+  ["La rana del Duomo di Como – La piccola custode di una grande leggenda",
+  "Tra le decorazioni del Duomo di Como si nasconde un dettaglio curioso: una rana scolpita sulla porta settentrionale, conosciuta come Porta della Rana. Il portale rinascimentale, realizzato dalla bottega dei fratelli Rodari, fu completato nel 1507.\n\nLa tradizione racconta che, durante una grande piena del lago, una rana si arrampicò sul portale per salvarsi e, conquistata dalla bellezza della cattedrale, rimase lì trasformandosi in pietra. È una storia popolare, non la cronaca di un evento documentato.\n\nNell'Ottocento si diffuse anche la voce di un tesoro nascosto vicino alla rana: nel 1852 si scavò persino nei pressi della porta, ma il tesoro non fu trovato.\n\nLA CURIOSITÀ DEL GIORNO\nNel 1912 la rana fu danneggiata con un martello e perse la testa: oggi ne resta il corpo scolpito.",
+  "Rana-Duomo-di-Como.jpg"],
 
-  ["Montorfano – Il piccolo lago nato dai ghiacci", "Ci sono laghi che si fanno notare per la loro grandezza e altri che conquistano con il silenzio. Il lago di Montorfano appartiene alla seconda categoria.\n\nÈ il più piccolo dei laghi briantei, raccolto in una conca naturale tra boschi, canneti e rilievi morenici: un paesaggio modellato dall'azione dei ghiacciai.\n\nNel 1918, durante alcuni lavori per la ricerca della torba, sulla riva settentrionale vennero alla luce i resti di un antico insediamento su palafitte, risalente all'età del Bronzo. Pensa: molto prima dei nostri paesi, qualcuno viveva già sulle rive di questo lago!\n\nOggi l'area è protetta da una Riserva Naturale istituita nel 1984.\n\nLA CURIOSITÀ DEL GIORNO\nUn lago piccolo nelle dimensioni, ma con una storia di oltre tremila anni.", "Lago-di-Montorfano.jpg"],
+  ["Villincino – Le pietre che ricordano i Carpani",
+  "A pochi minuti dal centro di Erba si incontra Villincino, un piccolo borgo medievale che conserva ancora l'atmosfera di un antico abitato fortificato. Qui sorgeva la rocca della famiglia Carpani, legata ai Visconti di Milano.\n\nTra i dettagli da osservare ci sono l'ingresso di Piazza Torre, con la sua bifora, e la Pusterla, la torre d'accesso settentrionale. Poco distante si trova lo Stallazzo: il nome ricorda la sua funzione originaria, uno spazio destinato ad accogliere cavalli e muli, poi trasformato in abitazione.\n\nLe pietre del borgo raccontano famiglie, conflitti e abitudini che hanno attraversato la storia di Erba.\n\nLA CURIOSITÀ DEL GIORNO\nLo Stallazzo fu abitato anche dall'ultima discendente della famiglia Carpani.",
+  "Villincino-Erba.jpg"],
 
-  ["Un indizio d'acqua – Il mistero del fiume bianco", "Ci sono luoghi in cui la natura riesce ancora a sorprenderci. Sulle rive del Lago di Como scorre un piccolo corso d'acqua, lungo appena 250 metri, le cui acque diventano bianche e spumeggianti, tanto da ricordare il latte. La sua particolarità? Compare generalmente in primavera e scompare verso l'autunno. Persino Leonardo da Vinci rimase incuriosito da questo fenomeno e ne lasciò traccia nei suoi scritti.\n\nL'INDIZIO DEL GIORNO\nIl suo nome richiama proprio il colore delle sue acque. Hai capito di cosa si tratta?\n\nPensaci… domani apri la porticina 8 e scoprirai la risposta!", "Indovinello.png"],
+  ["Montorfano – Il piccolo lago nato dai ghiacci",
+  "Ci sono laghi che si fanno notare per la loro grandezza e altri che conquistano con il silenzio. Il lago di Montorfano appartiene alla seconda categoria.\n\nÈ il più piccolo dei laghi briantei, raccolto in una conca naturale tra boschi, canneti e rilievi morenici: un paesaggio modellato dall'azione dei ghiacciai.\n\nNel 1918, durante alcuni lavori per la ricerca della torba, sulla riva settentrionale vennero alla luce i resti di un antico insediamento su palafitte, risalente all'età del Bronzo. Pensa: molto prima dei nostri paesi, qualcuno viveva già sulle rive di questo lago!\n\nOggi l'area è protetta da una Riserva Naturale istituita nel 1984.\n\nLA CURIOSITÀ DEL GIORNO\nUn lago piccolo nelle dimensioni, ma con una storia di oltre tremila anni.",
+  "Lago-di-Montorfano.jpg"],
 
-  ["Fiumelatte – Il fiume che appare e scompare", "A pochi passi da Varenna, sulla sponda orientale del Lago di Como, scorre un torrente davvero particolare. Le sue acque bianche e spumeggianti gli hanno dato un nome curioso, ma la sua caratteristica più sorprendente è che non scorre tutto l'anno: compare generalmente in primavera e scompare verso l'autunno. La sua origine è legata a una sorgente carsica naturale, alimentata dalle profondità del massiccio delle Grigne. Anche Leonardo da Vinci ne rimase affascinato e lo descrisse nei suoi scritti chiamandolo Fiumelaccio.\n\nLA CURIOSITÀ DEL GIORNO\nIl suo corso è lungo appena 250 metri: un piccolo fiume capace di attirare l'attenzione per secoli.", "Fiumelatte.jpg"],
+  ["Un indizio d'acqua",
+  "C'è un luogo in cui l'acqua regala uno spettacolo particolare. Riesci a indovinare dove siamo?",
+  "Indovinello.png"],
 
-  ["Una sentinella di pietra – Chi domina Como dall'alto?", "Sopra una città, su un colle circondato dal verde, si distingue una torre di pietra che da secoli osserva il territorio dall'alto. La sua posizione era strategica: da qui si potevano controllare le vie di comunicazione e una parte importante del territorio circostante. Le sue mura hanno visto passare eserciti, imperatori e battaglie. Oggi il bosco ha preso il posto delle guarnigioni, ma la torre è ancora lì.\n\nL'INDIZIO DEL GIORNO\nPer trovare questa fortezza devi guardare verso Como e cercare una torre che porta il nome di un antico colle. Hai capito di quale luogo stiamo parlando?\n\nPensaci… domani apri la porticina 10 e scoprirai la risposta!", "Indovinello.png"],
+  ["Fiumelatte",
+  "Oggi ci spostiamo a Fiumelatte, frazione di Varenna, per scoprire il suo corso d'acqua così particolare.",
+  "Fiumelatte.jpg"],
 
-  ["Castel Baradello – La torre che guarda Como", "Sopra Como, circondato dal verde del Parco Spina Verde, sorge un castello che domina la città e il primo bacino del lago. La sua posizione era strategica: permetteva di controllare le vie di passaggio verso i valichi alpini. La grande torre medievale è legata alla figura di Federico Barbarossa, che nel XII secolo contribuì alla ricostruzione e all'ampliamento della fortificazione. Nel 1527 gran parte del castello venne smantellata dagli Spagnoli, ma la torre resistette. Oggi da lassù si può ammirare un panorama che abbraccia Como, il lago e le montagne.\n\nLA CURIOSITÀ DEL GIORNO\nLa torre raggiunge circa 28 metri di altezza.", "Castel-Baradello.jpg"],
+  ["Una fortezza sul lago",
+  "Sulle alture di Como ci aspetta un luogo che racconta secoli di storia. Sai già di quale castello parliamo?",
+  "Indovinello.png"],
 
-  ["Verso la montagna – Un indizio tra boschi e prati", "A volte basta allontanarsi di pochi chilometri dalla città per ritrovarsi in un paesaggio completamente diverso. Le strade iniziano a salire, le case si diradano e il verde prende il posto dei rumori quotidiani. Davanti a noi si apre il mondo delle Prealpi comasche, fatto di boschi, prati, sentieri e cime che sembrano invitare a proseguire. Tra il Lago di Como e la Brianza ci aspetta una montagna capace di regalare panorami sorprendenti.\n\nL'INDIZIO DEL GIORNO\nPer raggiungerla dovremo lasciare alle spalle la pianura e seguire un sentiero che sale tra boschi e prati. Preparati a salire… domani apri la porticina 12 e scoprirai la nostra meta!", "Indovinello.png"],
+  ["Castel Baradello",
+  "Una tappa panoramica e ricca di storia: oggi il protagonista è il Castel Baradello, sopra Como.",
+  "Castel-Baradello.jpg"],
 
-  ["Monte Bollettone – Un panorama da conquistare", "Ci sono panorami che bisogna conquistarsi passo dopo passo. Il Monte Bollettone, sopra Albavilla, raggiunge i 1.317 metri ed è una delle cime più conosciute del Triangolo Lariano. La salita attraversa boschi e radure, fino a lasciare spazio a prati aperti e panorami sempre più ampi. Nelle giornate limpide, dalla cima si possono riconoscere le Grigne, il Resegone, i Corni di Canzo e il Cornizzolo. Dall'altro lato si apre la Brianza, con la pianura che si estende verso Milano.\n\nLA CURIOSITÀ DEL GIORNO\nIl Monte Bollettone è conosciuto anche con il nome di Bolettone.", "Monte-Bollettone.jpg"],
+  ["Verso la montagna",
+  "Si sale! Oggi lo sguardo si sposta verso le montagne dell'Alta Brianza. Pronti a camminare?",
+  "Indovinello.png"],
 
-  ["Orrido di Bellano – Nel cuore della gola", "A Bellano, il torrente Pioverna ha scavato una profonda gola nella roccia, creando uno degli ambienti naturali più suggestivi del Lago di Como. Qui le pareti si stringono, l'acqua corre impetuosa e il rumore delle cascate accompagna ogni passo. Nel corso del tempo, l'erosione ha modellato la pietra creando cavità e forme sorprendenti. Oggi è possibile attraversare questo ambiente grazie a passerelle sospese sulle pareti rocciose, entrando letteralmente nel cuore della gola.\n\nLA CURIOSITÀ DEL GIORNO\nLe forme dell'Orrido sono il risultato di un lunghissimo processo di erosione naturale.", "Orrido-di-Bellano.jpg"],
+  ["Tra monti e sentieri",
+  "Monte Bollettone e Montevecchia: due paesaggi da vivere con scarpe comode e tanta voglia di esplorare.",
+  "Monte-Bollettone.jpg"],
 
-  ["Un salto d'acqua tra Brianza e montagna – Indovina la cascata", "Ci sono luoghi che segnano un confine senza bisogno di cartelli. All'imbocco di una valle, dove il paesaggio brianzolo comincia a lasciare spazio alle montagne, l'acqua compie un salto spettacolare tra rocce e vegetazione. Un torrente scende impetuoso, supera un dirupo e forma una cascata di circa trenta metri, prima di raggiungere il Lambro. Anche lo scrittore Stendhal ne parlò nel suo Viaggio in Italia, soffermandosi su questo spettacolo naturale e sul vicino Ponte Oscuro.\n\nL'INDIZIO DEL GIORNO\nLa cascata si trova tra due comuni e segna il passaggio dalla Brianza alla Vallassina. Hai capito dove siamo?\n\nPensaci… domani apri la porticina 15 e scoprirai la risposta!", "Indovinello.png"],
+  ["La forza dell'acqua",
+  "Oggi ci aspetta un ambiente naturale spettacolare: l'Orrido di Bellano, sul ramo lecchese del Lago di Como.",
+  "Orrido-di-Bellano.jpg"],
 
-  ["La Cascata della Vallategna – Il salto d'acqua tra Brianza e Vallassina", "Eccoci alla risposta dell'indovinello! La protagonista è la Cascata della Vallategna, tra Albavilla e Asso, nel punto in cui la Brianza lascia spazio alla Vallassina.\n\nQui il torrente compie un salto di circa trenta metri tra rocce e vegetazione, prima di raggiungere il Lambro. Il paesaggio cambia in pochi passi: l'acqua, la gola e il verde accompagnano lo sguardo verso l'inizio della valle.\n\nLA CURIOSITÀ DEL GIORNO\nAnche Stendhal, nel suo Viaggio in Italia, si soffermò su questa cascata e sul vicino Ponte Oscuro.", "Cascata-della-Vallategna.jpg"],
+  ["Indovina la cascata",
+  "Un nuovo indizio ci porta vicino ad Asso. Riconosci questo angolo d'acqua?",
+  "Indovinello.png"],
 
-  ["Un altro scorcio del Lario", "Il Lago di Como cambia volto a ogni curva della sua riva. Ci sono paesi raccolti, piccoli porti, vecchie case affacciate sull'acqua e strade che invitano a fermarsi. Oggi continuiamo il nostro viaggio osservando il lago senza fretta.\n\nLA CURIOSITÀ DEL GIORNO\nA volte basta cambiare punto di osservazione per ritrovare un luogo conosciuto come se fosse nuovo."],
+  ["La Cascata della Vallategna – Il salto d'acqua tra Brianza e Vallassina",
+  "Eccoci alla risposta dell'indovinello! La protagonista è la Cascata della Vallategna, tra Albavilla e Asso, nel punto in cui la Brianza lascia spazio alla Vallassina.\n\nQui il torrente compie un salto di circa trenta metri tra rocce e vegetazione, prima di raggiungere il Lambro. Il paesaggio cambia in pochi passi: l'acqua, la gola e il verde accompagnano lo sguardo verso l'inizio della valle.\n\nLA CURIOSITÀ DEL GIORNO\nAnche Stendhal, nel suo Viaggio in Italia, si soffermò su questa cascata e sul vicino Ponte Oscuro.",
+  "Cascata-della-Vallategna.jpg"],
 
-  ["Tra vicoli e lago", "I borghi del nostro territorio custodiscono dettagli che spesso passano inosservati: una scalinata, un portone antico, una piazzetta silenziosa o una finestra affacciata sull'acqua. Oggi il nostro invito è proprio questo: rallentare e guardarsi intorno.\n\nLA CURIOSITÀ DEL GIORNO\nQuale dettaglio ti è capitato di notare soltanto dopo essere tornato in un luogo già conosciuto?"],
+  ["Nesso, dove la montagna si apre sul lago",
+  "Ci sono luoghi in cui l'acqua sembra aver trovato una strada tutta sua, scavando lentamente la montagna.\n\nA Nesso, due torrenti, il Tuf e il Nosè, si incontrano tra le rocce e precipitano in una profonda gola, dando vita all'Orrido. La cascata prosegue il suo percorso fino al Lago di Como, passando proprio sotto il suggestivo Ponte della Civera, un antico ponte in pietra che collega le due sponde del borgo.\n\nMa questo luogo non è stato soltanto uno spettacolo della natura. Per secoli la forza dell'acqua ha alimentato mulini, cartiere, filatoi e altre attività artigianali, diventando una risorsa fondamentale per la vita del paese.\n\nAnche Leonardo da Vinci rimase colpito dall'Orrido e lo descrisse nel Codice Atlantico.\n\nLA CURIOSITÀ DEL GIORNO\nIl dislivello tra l'inizio della cascata e il lago è di circa 200 metri. Un piccolo angolo del Lario dove la natura ha lasciato un segno profondo.",
+  "Nesso-Ponte-della-Civera.jpg"],
 
-  ["Piccole storie di territorio", "Ogni paese ha una storia da raccontare. A volte si nasconde nei nomi delle vie, altre nelle pietre di una vecchia casa o nelle tradizioni che continuano a vivere. Il viaggio nell'Insubria è fatto anche di queste piccole scoperte.\n\nLA CURIOSITÀ DEL GIORNO\nLe storie più interessanti non sempre si trovano sulle grandi strade: spesso bisogna cercarle nei dettagli."],
+  ["Rezzago, tra pietre antiche e funghi di terra",
+  "Ci sono paesi in cui sembra che il tempo abbia deciso di fermarsi. Rezzago, nel cuore della Vallassina, è uno di questi.\n\nPasseggiando nel suo centro storico si incontrano case di pietra addossate le une alle altre, portali antichi e vicoli stretti e lastricati che conservano ancora l'atmosfera di un borgo medievale.\n\nPoco fuori dall'abitato si trova la chiesa romanica dei Santi Cosma e Damiano, risalente al XII secolo, con il suo caratteristico campanile e gli affreschi custoditi al suo interno.\n\nMa Rezzago nasconde anche una sorpresa naturale.\n\nNei boschi vicini si trovano i famosi Funghi di Terra, strane formazioni create dall'erosione: grandi massi di pietra appoggiati su colonne di terreno, che ricordano enormi funghi spuntati dal sottobosco.\n\nSono il risultato del lavoro lento dell'acqua e degli agenti atmosferici, che nel corso del tempo modellano il terreno lasciando queste curiose sculture naturali.\n\nLA CURIOSITÀ DEL GIORNO\nQueste formazioni sono protette dal 2003 come Monumenti Naturali della Lombardia.",
+  "Rezzago-Funghi-di-Terra.jpg"],
 
-  ["Un paesaggio da osservare", "Tra lago, colline e montagne, il nostro territorio offre paesaggi che cambiano con le stagioni e con la luce. Oggi prendiamoci un momento per guardarli con calma, senza fretta di arrivare.\n\nLA CURIOSITÀ DEL GIORNO\nQual è il panorama del nostro territorio che porteresti sempre con te?"],
+  ["San Gerardo e il fiume che non riuscì a fermarlo",
+  "A Monza, il fiume Lambro attraversa la città da secoli. Le sue acque hanno accompagnato il lavoro, la vita quotidiana e anche alcune storie entrate nella memoria popolare.\n\nTra queste c'è quella di San Gerardo dei Tintori, figura molto amata dai monzesi e fondatore, nel XII secolo, di un ospedale destinato ad accogliere poveri e ammalati.\n\nLa tradizione racconta che, durante una piena del Lambro, San Gerardo riuscì ad attraversare il fiume senza bagnarsi, grazie a un mantello steso sulle acque. Un episodio miracoloso che ha contribuito a renderlo il protettore della città contro le inondazioni.\n\nAncora oggi il suo nome è legato alla storia di Monza e alla devozione popolare.\n\nLA CURIOSITÀ DEL GIORNO\nSan Gerardo è considerato uno dei patroni di Monza insieme a San Giovanni Battista.",
+  "San-Gerardo-Lambro-Monza.jpg"],
 
-  ["Un borgo sul Lario", "Oggi ci spostiamo sulle rive del Lago di Como, tra scorci, vicoli e atmosfere da cartolina. Anche lontano dai luoghi più conosciuti, il lago sa regalare angoli tranquilli e prospettive sorprendenti."],
+  ["Consonno, il paese che voleva diventare una città dei balocchi",
+  "C'era una volta, sulle colline lecchesi, un piccolo borgo contadino. Poi qualcuno ebbe un'idea ambiziosa: trasformarlo in una città del divertimento, un luogo capace di attirare visitatori da ogni parte.\n\nNegli anni Sessanta il vecchio paese venne stravolto. Comparvero costruzioni insolite, una galleria commerciale e perfino un minareto, in un insieme architettonico decisamente fuori dal comune.\n\nIl progetto non ebbe il successo sperato. Tra frane, difficoltà e abbandono, Consonno perse lentamente la sua vivacità, diventando quello che oggi molti chiamano il paese fantasma.\n\nLA CURIOSITÀ DEL GIORNO\nSulla collina è ancora riconoscibile il minareto, uno dei simboli più sorprendenti di questa città dei balocchi mai diventata davvero tale.",
+  "Consonno-Citta-dei-Balocchi.jpg"],
 
-  ["Varenna, da vicino", "A volte basta soffermarsi su un dettaglio per scoprire un luogo in modo nuovo. Oggi guardiamo Varenna con occhi diversi: non soltanto il suo panorama, ma anche i passaggi, le case e gli scorci che rendono speciale il borgo."],
+  ["Le donne di Lezzeno accusate di stregoneria",
+  "A Lezzeno, sulle rive del Lago di Como, la memoria popolare conserva racconti di streghe, magie e incontri notturni. Ma dietro queste storie si nasconde anche una pagina storica documentata.\n\nTra il Cinquecento e il Seicento, nel territorio comasco, alcune donne furono processate con l'accusa di stregoneria. Per Lezzeno sono ricordati due procedimenti del 1579 e del 1586, che coinvolsero Gioanina di Bartolo da Mossa e Domenica del Battista battilana.\n\nLe accuse e i processi sono documentati; le storie di barche notturne, sabba e riti magici appartengono invece alla tradizione popolare e non dimostrano che quei fatti siano realmente accaduti.\n\nLA CURIOSITÀ DEL GIORNO\nLe vicende giudiziarie ci ricordano quanto fosse pericoloso, in passato, essere indicati come responsabili di pratiche considerate stregoneria.",
+  "Donne-di-Lezzeno.jpg"],
 
-  ["Natale a Lecco", "Le luci, le decorazioni e l'atmosfera natalizia arrivano anche sulle sponde del nostro lago. Oggi siamo a Lecco, per lasciarci accompagnare dalle sue vie illuminate e dal clima delle feste."],
+  ["Il Masso Avello di Bulciaghetto, la pietra delle antiche credenze",
+  "A Bulciaghetto, in Brianza, davanti a un antico santuario si trova una grande pietra scavata al suo interno. Non è una semplice vasca: è un masso avello, un'antica tomba ricavata direttamente da un masso erratico.\n\nMa questo luogo custodisce anche una tradizione rimasta viva fino a pochi decenni fa. La cavità della pietra raccoglieva l'acqua piovana e la popolazione le attribuiva proprietà curative. Chi soffriva di qualche malanno bagnava la parte dolorante oppure immergeva un fazzoletto o un indumento nell'acqua, per poi appenderlo agli alberi vicini.\n\nUn'antica pratica popolare nella quale si intrecciavano credenze, devozione e memoria dei defunti.\n\nLA CURIOSITÀ DEL GIORNO\nIl santuario che oggi custodisce questo luogo fu costruito tra il 1904 e il 1905. Il masso, invece, era già lì da molto tempo.",
+  "Masso-Avello-Bulciaghetto.jpg"],
 
-  ["La tua porticina preferita", "Siamo quasi alla fine del viaggio! Quale luogo, storia o scoperta ti è rimasta più nel cuore? Tra borghi, laghi, montagne e piccoli dettagli, ognuno può trovare un angolo da ricordare."],
+  ["La città scomparsa del Monte Barro",
+  "Sul Monte Barro, sopra Lecco, si raccontava dell'esistenza di una città scomparsa, una comunità antica che sarebbe stata distrutta e dimenticata nel tempo.\n\nLa leggenda attirò l'attenzione di studiosi e ricercatori. Le indagini archeologiche condotte sulla montagna portarono alla luce un importante insediamento fortificato di epoca tardoantica, con edifici, mura e testimonianze della vita di una comunità vissuta in questo luogo.\n\nMa la scoperta più interessante è proprio questa: ciò che gli archeologi hanno trovato non corrisponde esattamente alla città descritta dalla leggenda.\n\nLA CURIOSITÀ DEL GIORNO\nLa leggenda della città perduta è stata oggetto anche di studi recenti, che ricostruiscono come il racconto si sia trasformato nel corso dei secoli.",
+  "Citta-scomparsa-Monte-Barro.jpg"],
 
-  ["Una sorpresa speciale", "Questa porticina è una piccola sorpresa in più. Il nostro viaggio nell'Insubria continua: ci sono ancora tante strade da percorrere, storie da ascoltare e luoghi da guardare con occhi nuovi."]
+  ["La tomba 13 di Cittiglio: un omicidio rimasto nascosto per secoli",
+  "A Cittiglio, in Valcuvia, un'antica sepoltura ha restituito una storia che sembrava impossibile da ricostruire.\n\nDurante le indagini archeologiche nella zona di San Biagio è stata studiata una tomba medievale, identificata come Tomba 13. L'analisi dei resti umani ha permesso agli studiosi di ricostruire un caso di morte violenta, interpretato come un omicidio avvenuto nel Medioevo.\n\nNon si tratta di una leggenda né di un racconto tramandato oralmente: è una vicenda indagata attraverso lo studio scientifico dei resti di una persona vissuta molti secoli fa.\n\nLA CURIOSITÀ DEL GIORNO\nL'Università degli Studi dell'Insubria ha presentato il caso tra gli esempi di cold case archeologici: indagini su morti antiche affrontate grazie alla scienza.",
+  "Tomba-13-Cittiglio.jpg"],
+
+  ["Il Giardino del Merlo, il giardino segreto scolpito nella roccia",
+  "Sulle pendici del Sasso di Musso, affacciato sulle acque dell'Alto Lario, esiste un luogo davvero particolare: il Giardino del Merlo.\n\nTra la vegetazione si nascondono scalinate, terrazze panoramiche, passaggi e grotte scavate nella roccia. Ogni angolo regala uno scorcio diverso sul lago, mentre la natura si intreccia con le opere realizzate dall'uomo.\n\nMa questo luogo custodisce anche una memoria storica: sorge sulle pendici dove un tempo si trovava il castello di Gian Giacomo Medici, detto il Medeghino, di cui rimangono alcune rovine.\n\nLA CURIOSITÀ DEL GIORNO\nIl Giardino del Merlo è un angolo insolito dell'Alto Lario, dove un percorso tra natura e architetture regala scorci sorprendenti. La visita va verificata con la proprietà prima di partire.",
+  "Giardino-del-Merlo.jpg"]
+
 ];
 
 
 /* =================================
    POSIZIONE DELLE PORTICINE
    ================================= */
+
+// Posizioni riprese dal file originale.
+// Non modificare questi valori senza verificare
+// l'allineamento con Calendario.png.
 
 const positions = [
   [16.3,23.4],[16.6,31.9],[27,33.2],[8.2,41.7],
@@ -456,12 +521,7 @@ surprises.forEach((surprise, index) => {
    EVENTI DI CHIUSURA
    ================================= */
 
-// Pulsante Torna alle porticine
-
 closeButton.addEventListener("click", closeModal);
-
-
-// Clic fuori dal riquadro
 
 modal.addEventListener("click", (event) => {
 
@@ -470,9 +530,6 @@ modal.addEventListener("click", (event) => {
   }
 
 });
-
-
-// Tasto ESC della tastiera
 
 document.addEventListener("keydown", (event) => {
 
